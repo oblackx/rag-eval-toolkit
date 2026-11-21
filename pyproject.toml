@@ -102,13 +102,17 @@ include = ["rag_eval*"]
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-select = ["E", "F", "I", "UP", "W", "C90", "PL", "RUF", "PTH", "T20", "TCH", "TRY", "ERA", "PD", "PGH", "PIE", "PT", "QF", "RET", "SIM", "TID", "ARG", "FLY"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "W", "C90", "PL", "RUF", "PTH", "T20", "TCH", "TRY", "ERA", "PD", "PGH", "PIE", "PT", "RET", "SIM", "TID", "ARG", "FLY"]
 ignore = ["T201", "PTH123", "ARG001", "ARG002", "RUF012"]
-fixable = ["E", "F", "I", "UP", "W", "C90", "PL", "RUF", "PTH", "T20", "TCH", "TRY", "ERA", "PD", "PGH", "PIE", "PT", "QF", "RET", "SIM", "TID", "ARG", "FLY"]
-format.quote-style = "double"
-format.indent-style = "space"
-format.skip-magic-trailing-comma = false
-format.line-ending = "lf"
+fixable = ["E", "F", "I", "UP", "W", "C90", "PL", "RUF", "PTH", "T20", "TCH", "TRY", "ERA", "PD", "PGH", "PIE", "PT", "RET", "SIM", "TID", "ARG", "FLY"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "T201", "ERA001"]
@@ -159,19 +163,19 @@ site_url = "https://oblackx.github.io/rag-eval-toolkit/"
 repo_url = "https://github.com/oblackx/rag-eval-toolkit"
 theme = "material"
 nav = [
-    {Home: "index.md"},
-    {Quickstart: "quickstart.md"},
-    {Configuration: "configuration.md"},
-    {CLI Reference: "cli.md"},
-    {Retrievers: "retrievers.md"},
-    {Metrics: "metrics.md"},
-    {Reporters: "reporters.md"},
-    {API Reference: "api/index.md"},
-    {Contributing: "contributing.md"},
+    {Home = "index.md"},
+    {Quickstart = "quickstart.md"},
+    {Configuration = "configuration.md"},
+    {"CLI Reference" = "cli.md"},
+    {Retrievers = "retrievers.md"},
+    {Metrics = "metrics.md"},
+    {Reporters = "reporters.md"},
+    {"API Reference" = "api/index.md"},
+    {Contributing = "contributing.md"},
 ]
 plugins = [
     "search",
-    {mkdocstrings: {default_handler: "python", handlers: {python: {paths: ["src"], options: {show_root_heading: true, show_source: true}}}}},
+    {mkdocstrings = {default_handler = "python", handlers = {python = {paths = ["src"], options = {show_root_heading = true, show_source = true}}}}},
 ]
 markdown_extensions = [
     "admonition",
@@ -188,7 +192,7 @@ markdown_extensions = [
 [tool.pydocstyle]
 convention = "google"
 add_ignore = "D100,D104,D107"
-match = "(?!test_).*\.py"
+match = "(?!test_).*\\.py"
 
 [tool.isort]
 profile = "black"
