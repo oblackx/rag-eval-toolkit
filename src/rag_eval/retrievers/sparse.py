@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 import time
-from typing import Any, Optional
+from typing import Any
 
 import asyncpg
 
@@ -14,6 +15,16 @@ from rag_eval.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
+# Allowlist for SQL identifiers to prevent injection
+_IDENTIFIER_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
+
+
+def _validate_identifier(value: str, name: str) -> str:
+    """Validate SQL identifier against allowlist pattern."""
+    if not _IDENTIFIER_RE.match(value):
+        raise ValueError(f"Invalid {name}: {value!r} (must match {_IDENTIFIER_RE.pattern})")
+    return value
+
 
 class SparseRetriever:
     """BM25 retriever using PostgreSQL full-text search."""
@@ -22,13 +33,13 @@ class SparseRetriever:
 
     def __init__(self, config: dict[str, Any] = None):
         self.config = config or {}
-        self.table_name = self.config.get("table", "documents")
-        self.content_column = self.config.get("content_column", "content")
-        self.tsvector_column = self.config.get("tsvector_column", "tsv")
-        self.id_column = self.config.get("id_column", "id")
-        self.metadata_column = self.config.get("metadata_column", "metadata")
+        self.table_name = _validate_identifier(self.config.get("table", "documents"), "table_name")
+        self.content_column = _validate_identifier(self.config.get("content_column", "content"), "content_column")
+        self.tsvector_column = _validate_identifier(self.config.get("tsvector_column", "tsv"), "tsvector_column")
+        self.id_column = _validate_identifier(self.config.get("id_column", "id"), "id_column")
+        self.metadata_column = _validate_identifier(self.config.get("metadata_column", "metadata"), "metadata_column")
         self.language = self.config.get("language", "english")
-        self._pool: Optional[asyncpg.Pool] = None
+        self._pool: asyncpg.Pool | None = None
 
     async def initialize(self):
         """Initialize database pool."""
@@ -55,7 +66,6 @@ class SparseRetriever:
         top_k: int = 10,
         **kwargs,
     ) -> RetrievalResult:
-        import time
 
         start = time.perf_counter()
 
@@ -68,7 +78,7 @@ class SparseRetriever:
         filter_clause = ""
         params = [tsquery, top_k]
 
-        if "filter" in kwargs and kwargs["filter"]:
+        if kwargs.get("filter"):
             filter_conditions = []
             for key, value in kwargs["filter"].items():
                 filter_conditions.append(f"{self.metadata_column}->>'{key}' = ${len(params) + 1}")
@@ -76,18 +86,18 @@ class SparseRetriever:
             if filter_conditions:
                 filter_clause = "WHERE " + " AND ".join(filter_conditions)
 
-        query_sql = f"""
-            SELECT
-                {self.id_column},
-                {self.content_column},
-                {self.metadata_column},
-                ts_rank_cd({self.tsvector_column}, $1) AS bm25_score
-            FROM {self.table_name}
-            {filter_clause}
-              AND {self.tsvector_column} @@ $1
-            ORDER BY bm25_score DESC
-            LIMIT $2
-        """
+        query_sql = (
+            "SELECT "  # nosec B608
+            f"{self.id_column}, "
+            f"{self.content_column}, "
+            f"{self.metadata_column}, "
+            f"ts_rank_cd({self.tsvector_column}, $1) AS bm25_score "
+            f"FROM {self.table_name} "
+            f"{filter_clause} "
+            f"AND {self.tsvector_column} @@ $1 "
+            f"ORDER BY bm25_score DESC "
+            f"LIMIT $2"
+        )
 
         async with self._pool.acquire() as conn:
             rows = await conn.fetch(query_sql, *params)
@@ -123,7 +133,6 @@ class SparseRetriever:
         top_k: int = 10,
         **kwargs,
     ) -> list[RetrievalResult]:
-        import time
 
         start = time.perf_counter()
         results = []

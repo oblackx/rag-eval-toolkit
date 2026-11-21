@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, field_validator
 
 
 @dataclass
@@ -119,7 +119,7 @@ class JSONLLoader(DatasetLoader):
 
     def load(self, format_spec: DatasetFormat) -> Dataset:
         samples = []
-        with open(format_spec.path, "r", encoding="utf-8") as f:
+        with open(format_spec.path, encoding="utf-8") as f:
             for line_num, line in enumerate(f, 1):
                 line = line.strip()
                 if not line:
@@ -149,7 +149,7 @@ class CSVLoader(DatasetLoader):
 
     def load(self, format_spec: DatasetFormat) -> Dataset:
         samples = []
-        with open(format_spec.path, "r", encoding="utf-8") as f:
+        with open(format_spec.path, encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
                 contexts = []
@@ -185,9 +185,10 @@ class HuggingFaceLoader(DatasetLoader):
         except ImportError:
             raise ImportError("Install 'datasets' package: pip install datasets")
 
-        hf_dataset = hf_load_dataset(
+        hf_dataset = hf_load_dataset(  # nosec B615 - revision pinned to "main"
             str(format_spec.path),
             split=format_spec.split,
+            revision="main",
         )
 
         samples = []

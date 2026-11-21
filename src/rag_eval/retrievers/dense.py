@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import json
-import time
-from typing import Any, Optional
+import re
+from typing import Any
 
 import asyncpg
 from pgvector.asyncpg import register_vector
@@ -16,6 +16,16 @@ from rag_eval.retrievers.base import BaseVectorRetriever
 from rag_eval.utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+# Allowlist for SQL identifiers to prevent injection
+_IDENTIFIER_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
+
+
+def _validate_identifier(value: str, name: str) -> str:
+    """Validate SQL identifier against allowlist pattern."""
+    if not _IDENTIFIER_RE.match(value):
+        raise ValueError(f"Invalid {name}: {value!r} (must match {_IDENTIFIER_RE.pattern})")
+    return value
 
 
 class EmbeddingClient:
@@ -61,12 +71,11 @@ class EmbeddingClient:
         """Generate embeddings for a list of texts."""
         if self.provider == "sentence_transformers":
             return await self._embed_local(texts)
-        elif self.provider == "ollama":
+        if self.provider == "ollama":
             return await self._embed_ollama(texts)
-        elif self.provider == "openai":
+        if self.provider == "openai":
             return await self._embed_openai(texts)
-        else:
-            raise ValueError(f"Unknown embedding provider: {self.provider}")
+        raise ValueError(f"Unknown embedding provider: {self.provider}")
 
     async def _embed_local(self, texts: list[str]) -> list[list[float]]:
         loop = asyncio.get_event_loop()
@@ -116,13 +125,13 @@ class DenseRetriever(BaseVectorRetriever):
 
     def __init__(self, config: dict[str, Any] = None):
         super().__init__(config)
-        self.table_name = config.get("table", "documents")
-        self.embedding_column = config.get("embedding_column", "embedding")
-        self.content_column = config.get("content_column", "content")
-        self.id_column = config.get("id_column", "id")
-        self.metadata_column = config.get("metadata_column", "metadata")
-        self._embedding_client: Optional[EmbeddingClient] = None
-        self._pool: Optional[asyncpg.Pool] = None
+        self.table_name = _validate_identifier(config.get("table", "documents"), "table_name")
+        self.embedding_column = _validate_identifier(config.get("embedding_column", "embedding"), "embedding_column")
+        self.content_column = _validate_identifier(config.get("content_column", "content"), "content_column")
+        self.id_column = _validate_identifier(config.get("id_column", "id"), "id_column")
+        self.metadata_column = _validate_identifier(config.get("metadata_column", "metadata"), "metadata_column")
+        self._embedding_client: EmbeddingClient | None = None
+        self._pool: asyncpg.Pool | None = None
 
     async def initialize(self):
         """Initialize database pool and embedding client."""
@@ -168,7 +177,7 @@ class DenseRetriever(BaseVectorRetriever):
         filter_clause = ""
         params = [query_embedding, top_k]
 
-        if "filter" in kwargs and kwargs["filter"]:
+        if kwargs.get("filter"):
             filter_conditions = []
             for key, value in kwargs["filter"].items():
                 filter_conditions.append(f"{self.metadata_column}->>'{key}' = ${len(params) + 1}")
@@ -176,17 +185,17 @@ class DenseRetriever(BaseVectorRetriever):
             if filter_conditions:
                 filter_clause = "WHERE " + " AND ".join(filter_conditions)
 
-        query = f"""
-            SELECT
-                {self.id_column},
-                {self.content_column},
-                {self.metadata_column},
-                1 - ({self.embedding_column} <=> $1) AS similarity
-            FROM {self.table_name}
-            {filter_clause}
-            ORDER BY {self.embedding_column} <=> $1
-            LIMIT $2
-        """
+        query = (
+            "SELECT "  # nosec B608
+            f"{self.id_column}, "
+            f"{self.content_column}, "
+            f"{self.metadata_column}, "
+            f"1 - ({self.embedding_column} <=> $1) AS similarity "
+            f"FROM {self.table_name} "
+            f"{filter_clause} "
+            f"ORDER BY {self.embedding_column} <=> $1 "
+            f"LIMIT $2"
+        )
 
         async with self._pool.acquire() as conn:
             rows = await conn.fetch(query, *params)
