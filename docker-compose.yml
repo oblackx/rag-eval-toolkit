@@ -1,0 +1,62 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag-eval-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rag_eval
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: rag-eval-app
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/rag_eval
+      EMBEDDING_PROVIDER: sentence_transformers
+      EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
+      RERANKER_PROVIDER: sentence_transformers
+      RERANKER_MODEL: cross-encoder/ms-marco-MiniLM-L-6-v2
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+    volumes:
+      - ./reports:/app/reports
+      - ./datasets:/app/datasets
+      - ./benchmarks:/app/benchmarks
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["--help"]
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-eval-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  postgres_data:
+  ollama_data:
