@@ -26,7 +26,6 @@ class BaseReporter(ABC):
         Returns:
             Path to generated report file
         """
-        pass
 
     def get_output_path(self, output_dir: Path, run_id: str) -> Path:
         """Get output file path."""

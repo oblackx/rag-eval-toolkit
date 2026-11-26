@@ -1,17 +1,17 @@
 """Unit tests for metrics computation."""
 
 import pytest
-import numpy as np
+
+from rag_eval.core.dataset import DatasetSample
 from rag_eval.core.metrics import (
+    RetrievalMetrics,
+    average_precision,
+    compute_retrieval_metrics,
     dcg_at_k,
     ndcg_at_k,
     reciprocal_rank,
-    average_precision,
-    compute_retrieval_metrics,
-    RetrievalMetrics,
 )
-from rag_eval.core.dataset import DatasetSample
-from rag_eval.core.retriever import RetrievedDoc, RetrievalResult
+from rag_eval.core.retriever import RetrievalResult, RetrievedDoc
 
 
 class TestDCG:

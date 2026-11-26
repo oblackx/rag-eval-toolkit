@@ -1,7 +1,8 @@
 """Settings management using Pydantic Settings."""
 
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Any, Literal
+
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -33,16 +34,16 @@ class EmbeddingSettings(BaseSettings):
         default="sentence-transformers/all-MiniLM-L6-v2",
         description="Embedding model name",
     )
-    base_url: Optional[str] = Field(
+    base_url: str | None = Field(
         default=None,
         description="Ollama base URL (if provider=ollama)",
     )
-    api_key: Optional[str] = Field(
+    api_key: str | None = Field(
         default=None,
         description="API key (if provider=openai)",
     )
     batch_size: int = Field(default=32, description="Batch size for embedding")
-    dimensions: Optional[int] = Field(
+    dimensions: int | None = Field(
         default=None,
         description="Embedding dimensions (for providers that support truncation)",
     )
@@ -61,7 +62,7 @@ class RerankerSettings(BaseSettings):
         default="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description="Reranker model name",
     )
-    base_url: Optional[str] = Field(default=None, description="Ollama base URL")
+    base_url: str | None = Field(default=None, description="Ollama base URL")
     top_k: int = Field(default=50, description="Number of docs to rerank")
 
 
@@ -78,8 +79,8 @@ class LLMSettings(BaseSettings):
         default="llama3.1:8b",
         description="LLM model name",
     )
-    base_url: Optional[str] = Field(default=None, description="Ollama base URL")
-    api_key: Optional[str] = Field(default=None, description="API key")
+    base_url: str | None = Field(default=None, description="Ollama base URL")
+    api_key: str | None = Field(default=None, description="API key")
     temperature: float = Field(default=0.0, description="Sampling temperature")
     max_tokens: int = Field(default=1024, description="Max output tokens")
 
@@ -122,7 +123,7 @@ class ObservabilitySettings(BaseSettings):
         default="json",
         description="Log format",
     )
-    otel_endpoint: Optional[str] = Field(
+    otel_endpoint: str | None = Field(
         default=None,
         description="OTLP endpoint for traces",
     )
@@ -173,7 +174,7 @@ class Settings(BaseSettings):
 
     @field_validator("evaluation", mode="before")
     @classmethod
-    def parse_thresholds(cls, v: dict) -> dict:
+    def parse_thresholds(cls, v: dict[str, Any]) -> dict[str, Any]:
         if isinstance(v, dict) and "ci_thresholds" in v:
             thresholds = v["ci_thresholds"]
             if isinstance(thresholds, str):

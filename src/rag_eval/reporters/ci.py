@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
 
 from rag_eval.config import settings
 from rag_eval.core.runner import EvaluationResult

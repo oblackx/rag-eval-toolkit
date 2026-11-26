@@ -1,14 +1,14 @@
 """Utilities package."""
 
 from rag_eval.utils.logging import get_logger, setup_logging
+from rag_eval.utils.resilience import circuit_breaker, retry
 from rag_eval.utils.timing import Timer, measure_latency
-from rag_eval.utils.resilience import retry, circuit_breaker
 
 __all__ = [
-    "get_logger",
-    "setup_logging",
     "Timer",
+    "circuit_breaker",
+    "get_logger",
     "measure_latency",
     "retry",
-    "circuit_breaker",
+    "setup_logging",
 ]

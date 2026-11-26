@@ -5,7 +5,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
-from uuid import uuid4
 
 
 @dataclass
@@ -86,7 +85,6 @@ class BaseRetriever(ABC):
         Returns:
             RetrievalResult with ranked documents
         """
-        pass
 
     @abstractmethod
     async def retrieve_batch(
@@ -105,7 +103,6 @@ class BaseRetriever(ABC):
         Returns:
             List of RetrievalResult (one per query)
         """
-        pass
 
     async def __aenter__(self):
         return self
@@ -115,7 +112,6 @@ class BaseRetriever(ABC):
 
     async def close(self):
         """Clean up resources (connections, etc.)."""
-        pass
 
     def get_config_summary(self) -> dict[str, Any]:
         """Return a summary of retriever configuration."""

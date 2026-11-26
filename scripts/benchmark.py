@@ -7,18 +7,17 @@ import asyncio
 import json
 import time
 from pathlib import Path
-from typing import Any
 
 import typer
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
+from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 from rich.table import Table
 
 from rag_eval.config import settings
-from rag_eval.core import load_dataset, Dataset
-from rag_eval.core.runner import run_evaluation, run_comparison
+from rag_eval.core import Dataset, load_dataset
+from rag_eval.core.runner import run_comparison
 from rag_eval.reporters import get_reporter
-from rag_eval.utils.logging import setup_logging, get_logger
+from rag_eval.utils.logging import get_logger, setup_logging
 
 logger = get_logger(__name__)
 console = Console()
@@ -39,14 +38,13 @@ def _load_dataset(name: str, split: str = "test") -> Dataset:
     if name.lower() == "hotpotqa":
         from rag_eval.core.dataset import load_hotpotqa
         return load_hotpotqa(split=split)
-    elif name.lower() == "squad":
+    if name.lower() == "squad":
         from rag_eval.core.dataset import load_squad
         return load_squad(split=split)
-    elif name.lower() == "msmarco":
+    if name.lower() == "msmarco":
         from rag_eval.core.dataset import load_msmarco
         return load_msmarco(split=split)
-    else:
-        return load_dataset(name, format="jsonl", split=split)
+    return load_dataset(name, format="jsonl", split=split)
 
 
 @app.command("run")

@@ -5,18 +5,18 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated
 
 import typer
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
+from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 from rich.table import Table
 
-from rag_eval.config import settings, Settings
-from rag_eval.core import load_dataset, Dataset
-from rag_eval.core.runner import run_evaluation, run_comparison, EvaluationResult
+from rag_eval.config import settings
+from rag_eval.core import Dataset, load_dataset
+from rag_eval.core.runner import EvaluationResult, run_comparison, run_evaluation
 from rag_eval.reporters import get_reporter
-from rag_eval.utils.logging import setup_logging, get_logger
+from rag_eval.utils.logging import get_logger, setup_logging
 
 logger = get_logger(__name__)
 console = Console()
@@ -50,14 +50,13 @@ def _load_dataset(
     if dataset.lower() == "hotpotqa":
         from rag_eval.core.dataset import load_hotpotqa
         return load_hotpotqa(split=split)
-    elif dataset.lower() == "squad":
+    if dataset.lower() == "squad":
         from rag_eval.core.dataset import load_squad
         return load_squad(split=split)
-    elif dataset.lower() == "msmarco":
+    if dataset.lower() == "msmarco":
         from rag_eval.core.dataset import load_msmarco
         return load_msmarco(split=split)
-    else:
-        return load_dataset(dataset, format=format, split=split)
+    return load_dataset(dataset, format=format, split=split)
 
 
 @eval_app.command("run")
@@ -70,7 +69,7 @@ def eval_run(
     batch_size: Annotated[int, typer.Option("--batch-size", "-b", help="Batch size for parallel retrieval")] = 1,
     output_dir: Annotated[str, typer.Option("--output-dir", "-o", help="Output directory for reports")] = "./reports",
     report_formats: Annotated[str, typer.Option("--formats", help="Comma-separated report formats: json,html,md,ci")] = "json,html,md",
-    retriever_config: Annotated[Optional[str], typer.Option("--retriever-config", help="JSON config for retriever")] = None,
+    retriever_config: Annotated[str | None, typer.Option("--retriever-config", help="JSON config for retriever")] = None,
 ):
     """Run a single evaluation."""
     _setup_logging()
@@ -167,13 +166,13 @@ def eval_ci(
     top_k: Annotated[int, typer.Option("--top-k", "-k", help="Top-K")] = 10,
     format: Annotated[str, typer.Option("--format", "-f", help="Dataset format")] = "jsonl",
     split: Annotated[str, typer.Option("--split", "-s", help="Dataset split")] = "test",
-    baseline: Annotated[Optional[str], typer.Option("--baseline", help="Baseline run ID or path")] = None,
+    baseline: Annotated[str | None, typer.Option("--baseline", help="Baseline run ID or path")] = None,
     output_dir: Annotated[str, typer.Option("--output-dir", "-o", help="Output directory")] = "./reports",
 ):
     """Run CI evaluation with regression detection."""
     _setup_logging()
 
-    console.print(f"[cyan]Running CI evaluation...[/cyan]")
+    console.print("[cyan]Running CI evaluation...[/cyan]")
     ds = _load_dataset(dataset, format=format, split=split)
 
     with Progress(
@@ -202,9 +201,9 @@ def eval_ci(
 @eval_app.command("baseline")
 def eval_baseline(
     action: Annotated[str, typer.Argument(help="Action: save, load, list")],
-    dataset: Annotated[Optional[str], typer.Argument(help="Dataset name")] = None,
+    dataset: Annotated[str | None, typer.Argument(help="Dataset name")] = None,
     retriever: Annotated[str, typer.Option("--retriever", "-r", help="Retriever")] = "hybrid",
-    run_id: Annotated[Optional[str], typer.Option("--run-id", help="Run ID to save/load")] = None,
+    run_id: Annotated[str | None, typer.Option("--run-id", help="Run ID to save/load")] = None,
 ):
     """Manage evaluation baselines for regression detection."""
     _setup_logging()
@@ -217,7 +216,7 @@ def eval_baseline(
             console.print("[red]Error:[/red] --run-id required for save")
             raise typer.Exit(1)
         # This would load a previous run and save as baseline
-        console.print(f"[yellow]Baseline save not yet implemented[/yellow]")
+        console.print("[yellow]Baseline save not yet implemented[/yellow]")
 
     elif action == "list":
         baselines = list(baseline_dir.glob("*.json"))

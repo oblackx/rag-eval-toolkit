@@ -3,23 +3,20 @@
 from __future__ import annotations
 
 import asyncio
-import time
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
 
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
+from rich.progress import Progress
 
-from rag_eval.config import settings
 from rag_eval.core.dataset import Dataset, DatasetSample
-from rag_eval.core.retriever import BaseRetriever, RetrievalResult, get_retriever
 from rag_eval.core.metrics import (
     RetrievalMetrics,
     SystemMetrics,
     compute_retrieval_metrics,
     compute_system_metrics,
-    compute_all_metrics,
 )
+from rag_eval.core.retriever import BaseRetriever, RetrievalResult, get_retriever
 from rag_eval.utils.logging import get_logger
 
 logger = get_logger(__name__)

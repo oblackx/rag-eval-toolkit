@@ -19,7 +19,6 @@ class BaseVectorRetriever(BaseRetriever, ABC):
     @abstractmethod
     async def _embed_query(self, query: str) -> list[float]:
         """Generate embedding for a query."""
-        pass
 
     @abstractmethod
     async def _search_vectors(
@@ -29,7 +28,6 @@ class BaseVectorRetriever(BaseRetriever, ABC):
         **kwargs,
     ) -> RetrievalResult:
         """Search for similar vectors."""
-        pass
 
     async def retrieve(
         self,

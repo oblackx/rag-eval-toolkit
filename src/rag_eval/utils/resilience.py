@@ -4,18 +4,20 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections import deque
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
 from functools import wraps
-from typing import Any, Callable, TypeVar
+from typing import Any, TypeVar
 
 from tenacity import (
-    retry as tenacity_retry,
+    after_log,
+    before_sleep_log,
+    retry_if_exception_type,
     stop_after_attempt,
     wait_exponential,
-    retry_if_exception_type,
-    before_sleep_log,
-    after_log,
+)
+from tenacity import (
+    retry as tenacity_retry,
 )
 
 from rag_eval.utils.logging import get_logger
@@ -176,7 +178,7 @@ class CircuitBreaker:
             result = await func(*args, **kwargs)
             await self._on_success()
             return result
-        except self.exceptions as e:
+        except self.exceptions:
             await self._on_failure()
             raise
 
@@ -213,7 +215,6 @@ class CircuitBreaker:
 
 class CircuitBreakerOpenError(Exception):
     """Raised when circuit breaker is open."""
-    pass
 
 
 # Global circuit breaker registry

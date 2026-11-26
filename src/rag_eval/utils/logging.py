@@ -5,10 +5,8 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from typing import Any
 from pathlib import Path
-
-from rag_eval.config import settings
+from typing import Any
 
 
 class JSONFormatter(logging.Formatter):

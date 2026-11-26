@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from rag_eval.config import settings
 from rag_eval.core.retriever import RetrievalResult, RetrievedDoc, get_retriever
@@ -42,10 +42,9 @@ class CrossEncoderClient:
         """Return relevance scores for query-document pairs."""
         if self.provider == "sentence_transformers":
             return await self._rerank_local(query, documents)
-        elif self.provider == "ollama":
+        if self.provider == "ollama":
             return await self._rerank_ollama(query, documents)
-        else:
-            raise ValueError(f"Unknown reranker provider: {self.provider}")
+        raise ValueError(f"Unknown reranker provider: {self.provider}")
 
     async def _rerank_local(self, query: str, documents: list[str]) -> list[float]:
         import asyncio
@@ -101,7 +100,7 @@ class RerankedRetriever(BaseRetriever):
         self.rerank_top_k = self.config.get("top_k", settings.retrieval.reranker_top_k)
         self.final_top_k = self.config.get("final_top_k", 10)
         self._base_retriever = None
-        self._reranker: Optional[CrossEncoderClient] = None
+        self._reranker: CrossEncoderClient | None = None
 
     async def initialize(self):
         """Initialize base retriever and reranker."""
