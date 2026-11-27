@@ -1,0 +1,18 @@
+# Default evaluation profile
+retriever: hybrid
+top_k: 10
+batch_size: 4
+metrics:
+  - recall@1
+  - recall@3
+  - recall@5
+  - recall@10
+  - mrr
+  - ndcg@5
+  - ndcg@10
+  - map
+output_formats:
+  - json
+  - html
+  - md
+output_dir: ./reports

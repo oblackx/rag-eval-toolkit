@@ -1,0 +1,75 @@
+site_name: RAG Eval Toolkit
+site_url: https://oblackx.github.io/rag-eval-toolkit/
+repo_url: https://github.com/oblackx/rag-eval-toolkit
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: cyan
+      accent: purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: cyan
+      accent: purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: ["src"]
+          options:
+            show_root_heading: true
+            show_source: true
+markdown_extensions:
+  - admonition
+  - codehilite
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - toc:
+      permalink: true
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Configuration: configuration.md
+  - CLI Reference: cli.md
+  - Retrievers: retrievers.md
+  - Metrics: metrics.md
+  - Reporters: reporters.md
+  - API Reference:
+      - Overview: api/index.md
+      - Configuration: api/config.md
+      - Dataset: api/dataset.md
+      - Retriever: api/retriever.md
+      - Metrics: api/metrics.md
+      - Runner: api/runner.md
+      - Retrievers: api/retrievers.md
+      - Reporters: api/reporters.md
+      - Utils: api/utils.md
+  - Contributing: contributing.md
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/oblackx
+    - icon: fontawesome/brands/twitter
+      link: https://twitter.com/oblackx
+  generator: false
+copyright: Copyright &copy; 2026 Mohammed Amine ELBOUHALI

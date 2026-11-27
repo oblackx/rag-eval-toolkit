@@ -1,0 +1,35 @@
+# Full benchmark profile
+retrievers:
+  - dense
+  - sparse
+  - hybrid
+  - reranked
+top_k: 10
+batch_size: 4
+metrics:
+  - recall@1
+  - recall@3
+  - recall@5
+  - recall@10
+  - recall@20
+  - precision@1
+  - precision@3
+  - precision@5
+  - precision@10
+  - mrr
+  - ndcg@1
+  - ndcg@3
+  - ndcg@5
+  - ndcg@10
+  - ndcg@20
+  - map
+benchmarks:
+  - hotpotqa
+  - squad
+  - msmarco
+output_formats:
+  - json
+  - html
+output_dir: ./benchmarks/results
+save_baseline: true
+baseline_dir: ./benchmarks/baselines

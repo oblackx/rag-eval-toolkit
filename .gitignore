@@ -68,9 +68,9 @@ benchmarks/*.json
 
 # Generated reports
 reports/
-*.html
-*.json
-*.md
+reports/*.html
+reports/*.json
+reports/*.md
 
 # OS
 Thumbs.db

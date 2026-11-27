@@ -1,0 +1,19 @@
+# CI/CD evaluation profile
+retriever: hybrid
+top_k: 10
+batch_size: 8
+metrics:
+  - recall@5
+  - recall@10
+  - mrr
+  - ndcg@10
+ci_mode: true
+thresholds:
+  recall@5: 0.80
+  recall@10: 0.85
+  mrr: 0.60
+  latency_p95: 500
+output_formats:
+  - json
+output_dir: ./reports
+exit_on_failure: true
