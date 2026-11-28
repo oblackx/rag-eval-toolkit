@@ -46,7 +46,7 @@ class DatasetFormat(BaseModel):
     """Supported dataset formats."""
 
     name: Literal["jsonl", "csv", "huggingface", "squad", "hotpotqa"]
-    path: Path
+    path: str  # Keep as string for HF dataset names
     split: str = "test"
     question_field: str = "question"
     answer_field: str = "answer"
@@ -55,8 +55,9 @@ class DatasetFormat(BaseModel):
 
     @field_validator("path", mode="before")
     @classmethod
-    def resolve_path(cls, v: str | Path) -> Path:
-        return Path(v).expanduser().resolve()
+    def resolve_path(cls, v: str | Path) -> str:
+        # For huggingface format, keep as-is (dataset name); for local files, resolve
+        return str(v)
 
 
 class Dataset:
