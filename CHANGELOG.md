@@ -26,6 +26,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.1.1] - 2026-11-28
+
+### Security
+- Fixed 12 vulnerable dependencies identified by pip-audit:
+  - aiohttp 3.14.1 → 3.14.5 (CVE cookie/smuggling/untrusted input fixes)
+  - certifi 2026.7.22 → 2026.11.20 (verification fix)
+  - cryptography 49.0.0 → 50.0.2 (Bleichenbacher Oracle fix)
+  - filelock 3.32.5 → 4.3.2 (locking/path traversal fixes)
+  - h2 4.3.0 → 4.4.1 (HTTP/2 vulnerabilities)
+  - msgpack 1.2.2 → 1.2.4 (CVE-2026-114613)
+  - multidict 6.7.1 → 7.2.1 (PYSEC-2026-4244)
+  - pyjwt 2.13.0 → 2.15.1 (token parsing/exception fixes)
+  - setuptools 84.0.0 → 84.2.1 (path traversal GHSA-xmj3-9gf7-h52w)
+  - soupsieve 2.9.2 → 4.1.3 (multiple CVE)
+  - werkzeug 3.1.8 → 3.1.9 (Windows device names CVE-2026-102598)
+  - pip 26.1.2 → 26.3 (PYSEC-2026-3721)
+- Bandit SAST: 0 findings (clean)
+- pip-audit SCA: 0 vulnerabilities (clean)
+
+### Added
+- GitHub Spec Kit integration with Copilot
+- Project constitution (Evaluation-First, Plugin Architecture, Test-First, Config Over Code, Observability, Security)
+- SDD workflow (specify→plan→tasks→implement→converge with review gates)
+- 9 Copilot skills: constitution, specify, plan, tasks, implement, converge, clarify, analyze, checklist
+
+---
+
 ## [0.1.0] - 2026-11-27
 
 ### Added
