@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.1.0-informational)](https://github.com/oblackx/rag-eval-toolkit)
+[![Version](https://img.shields.io/badge/Version-0.1.1-informational)](https://github.com/oblackx/rag-eval-toolkit/releases/tag/v0.1.1)
 [![Tests](https://img.shields.io/badge/Tests-pytest-green)](https://pytest.org)
 
 > **Production-grade RAG pipeline evaluation & benchmarking toolkit** — Measure, compare, and optimize retrieval-augmented generation systems with scientific rigor.
